@@ -53,6 +53,64 @@ flowchart LR
 
 ---
 
+## Dashboards & Observability Showcase
+
+### Real-Time Streaming Telemetry (Grafana — Speed Layer)
+
+Live monitoring of 22 IoT devices powered by **PySpark Structured Streaming** (`5s` dashboard refresh):
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/grafana-realtime-overview.jpg" alt="Real-Time ASHRAE Hotspot Overview" />
+      <p align="center"><em>Live ASHRAE hotspot status banner, inlet temperature &amp; ΔT gauges, and per-rack thermal bars</em></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/grafana-realtime-alerts.jpg" alt="ASHRAE Hotspot Alert Lifecycle" />
+      <p align="center"><em>Stateful hotspot alert lifecycle showing <code>ACTIVE</code> (<code>INLET</code>) and auto-<code>RESOLVED</code> (<code>DELTA_T</code>) transitions</em></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/grafana-realtime-metrics.jpg" alt="Per-Rack Thermal Heatmap & Resource Metrics" />
+      <p align="center"><em>1-minute rack thermal heatmap alongside CPU, memory, and fan RPM time-series</em></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/grafana-realtime-pue-heartbeat.jpg" alt="Rolling PUE & Watchdog Heartbeat Alerts" />
+      <p align="center"><em>5-minute rolling PUE gauge/trend (~1.36) and watchdog liveness alerts (<code>SILENT</code> → <code>RECOVERED</code>)</em></p>
+    </td>
+  </tr>
+</table>
+
+### Historical Warehouse, Data Quality & Orchestration (Batch Layer)
+
+7-day analytical warehouse (**PostgreSQL Star Schema**) and hourly ETL orchestrated by **Apache Airflow**:
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/grafana-historical-pue.jpg" alt="7-Day Historical PUE & Power Analytics" />
+      <p align="center"><em>Hourly &amp; daily PUE trends (<code>facility_pue_daily</code>) and IT vs. CRAC cooling energy breakdown</em></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/grafana-historical-correlation.jpg" alt="Workload vs Power & Thermal Correlation" />
+      <p align="center"><em>Diurnal CPU workload correlation against facility/IT power draw and server temperatures</em></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/grafana-historical-quarantine.jpg" alt="Data Quality Quarantine Audit" />
+      <p align="center"><em>Per-rack hotspot aggregation and <code>quarantine_invalid_metrics</code> audit across 6 anomaly categories</em></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/airflow-warehouse-dag.png" alt="Apache Airflow warehouse_etl DAG" />
+      <p align="center"><em>Apache Airflow <code>warehouse_etl</code> (<code>@hourly</code> UTC) DAG managing transactional warehouse loads</em></p>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Data Flow & Pipeline Layers
 
 ### 1. Ingestion & Streaming Layer (`bridge`, `archive`, `hotspot`)
@@ -178,6 +236,8 @@ pytest src/tests -v
 │   │   ├── dashboards/         # Auto-provisioned realtime.json & historical.json
 │   │   └── provisioning/       # PostgreSQL datasource & dashboard provider configs
 │   └── mosquitto/              # Eclipse Mosquitto broker configuration
+├── docs/
+│   └── images/                 # Grafana dashboard & Airflow DAG screenshots
 └── src/
     ├── constants.py            # Single source of truth for Kafka topics, PUE & ASHRAE limits
     ├── airflow/dags/           # warehouse_etl (@hourly UTC) DAG definition
